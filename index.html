@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小红书内容库 - AI周讯</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #f8b500 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .issue-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .issue-title {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .issue-date {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .copy-btn.copied {
+            background: #4CAF50;
+        }
+
+        .content-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: #ff6b9d;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .content-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .content-text {
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .image-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-item::before {
+            content: attr(data-index);
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(255,255,255,0.3);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .image-prompt {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 8px;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .image-item:hover .image-prompt {
+            display: block;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .checkbox.checked {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            position: relative;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+        }
+
+        .export-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .export-section h3 {
+            margin-bottom: 15px;
+        }
+
+        .export-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .issue-card {
+                padding: 20px;
+            }
+            .images-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 小红书内容库</h1>
+            <p>AI周讯 · 每周自动更新 · 一键复制发布</p>
+        </header>
+
+        <div class="issue-card">
+            <div class="issue-header">
+                <span class="issue-title">🔥 第1期：本周AI圈大事件</span>
+                <span class="issue-date">2026年2月28日</span>
+            </div>
+
+            <button class="copy-btn" onclick="copyAllContent()">📋 复制全部内容</button>
+
+            <div class="content-section">
+                <div class="section-title">📝 标题</div>
+                <div class="content-box">
+                    <div class="content-text" id="title">本周AI圈杀疯了！5个大事件必须知道 🤖✨</div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-title">📄 正文内容</div>
+                <div class="content-box">
+                    <div class="content-text" id="content">姐妹们！这周AI圈又卷出新高度了！
+给大家盘点5个必看大事件 👇
+
+【1️⃣ Kimi K2 模型发布】
+月之暗面推出全新K2模型，长文本处理能力炸裂！
+据说能一口气读完一本书还能总结重点
+学生党论文党狂喜 📚
+
+【2️⃣ OpenAI GPT-4.5 传闻】
+业内爆料GPT-4.5即将发布，推理能力大幅提升
+Altman又在推特上打哑谜了，蹲一个官宣！👀
+
+【3️⃣ 国产AI芯片新突破】
+华为昇腾、寒武纪接连发布新芯片
+算力成本有望大幅下降
+国产替代加速ing 🇨🇳
+
+【4️⃣ AI编程工具大比拼】
+Cursor、Windsurf、GitHub Copilot神仙打架！
+程序员们都在纠结到底用哪个，各有优缺点 🤔
+
+【5️⃣ AI视频生成卷疯了】
+可灵、即梦、Runway轮番更新
+4K画质+精准控制，影视行业要变天了 🎬
+
+---
+💡 小思考：
+AI发展太快了，感觉每周都有新东西
+你们最期待哪个方向？评论区聊聊～</div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-title">🏷️ 话题标签</div>
+                <div class="tags">
+                    <span class="tag">#AI</span>
+                    <span class="tag">#人工智能</span>
+                    <span class="tag">#Kimi</span>
+                    <span class="tag">#ChatGPT</span>
+                    <span class="tag">#科技</span>
+                    <span class="tag">#数码</span>
+                    <span class="tag">#AI工具</span>
+                    <span class="tag">#效率神器</span>
+                    <span class="tag">#打工人必备</span>
+                    <span class="tag">#科技改变生活</span>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-title">🖼️ 配图方案（7张）</div>
+                <div class="images-grid">
+                    <div class="image-item" data-index="1" data-prompt="Futuristic AI technology background, purple and blue gradient, digital brain network, neon glow, minimalist style, 4K">
+                        封面图<br>AI科技
+                    </div>
+                    <div class="image-item" data-index="2" data-prompt="Open book with digital text flowing out, glowing particles, purple theme, modern illustration">
+                        图1<br>Kimi阅读
+                    </div>
+                    <div class="image-item" data-index="3" data-prompt="Abstract AI brain visualization, neural network connections, futuristic, OpenAI colors">
+                        图2<br>GPT模型
+                    </div>
+                    <div class="image-item" data-index="4" data-prompt="Microchip with Chinese elements, tech circuit board, golden and red, high tech">
+                        图3<br>国产芯片
+                    </div>
+                    <div class="image-item" data-index="5" data-prompt="Code editor with AI assistant, multiple screens, modern workspace, programming">
+                        图4<br>AI编程
+                    </div>
+                    <div class="image-item" data-index="6" data-prompt="Film reel transforming into digital pixels, video editing timeline, cinematic">
+                        图5<br>AI视频
+                    </div>
+                    <div class="image-item" data-index="7" data-prompt="Speech bubbles with question marks, friendly chat interface, warm colors, engaging">
+                        图6<br>互动引导
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-title">✅ 发布检查清单</div>
+                <ul class="checklist">
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 复制标题</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 复制正文内容</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 添加话题标签</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 上传7张配图</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 检查排版和表情</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 发布前预览</li>
+                    <li><span class="checkbox" onclick="toggleCheck(this)"></span> 点击发布</li>
+                </ul>
+            </div>
+
+            <div class="export-section">
+                <h3>📤 导出选项</h3>
+                <button class="export-btn" onclick="exportMarkdown()">导出 Markdown</button>
+                <button class="export-btn" onclick="exportText()">导出纯文本</button>
+                <button class="export-btn" onclick="generateImages()">生成配图提示词</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>🐾 由爪爪自动生成 · 每周更新</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">访问链接：https://981738404.github.io/xiaohongshu-publisher/</p>
+        </footer>
+    </div>
+
+    <script>
+        function copyAllContent() {
+            const title = document.getElementById('title').innerText;
+            const content = document.getElementById('content').innerText;
+            const tags = Array.from(document.querySelectorAll('.tag')).map(t => t.innerText).join(' ');
+            
+            const fullText = `${title}\n\n${content}\n\n${tags}`;
+            
+            navigator.clipboard.writeText(fullText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.innerText = '✅ 已复制！';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerText = '📋 复制全部内容';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('checked');
+        }
+
+        function exportMarkdown() {
+            const title = document.getElementById('title').innerText;
+            const content = document.getElementById('content').innerText;
+            const tags = Array.from(document.querySelectorAll('.tag')).map(t => t.innerText).join(' ');
+            
+            const markdown = `# ${title}\n\n${content}\n\n${tags}`;
+            
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '小红书文案.md';
+            a.click();
+        }
+
+        function exportText() {
+            const title = document.getElementById('title').innerText;
+            const content = document.getElementById('content').innerText;
+            const tags = Array.from(document.querySelectorAll('.tag')).map(t => t.innerText).join(' ');
+            
+            const text = `${title}\n\n${content}\n\n${tags}`;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '小红书文案.txt';
+            a.click();
+        }
+
+        function generateImages() {
+            const items = document.querySelectorAll('.image-item');
+            let prompts = '# 配图AI生成提示词\n\n';
+            items.forEach(item => {
+                const index = item.getAttribute('data-index');
+                const prompt = item.getAttribute('data-prompt');
+                const name = item.innerText.replace(/\n/g, ' ');
+                prompts += `## 图${index} - ${name}\n${prompt}\n\n`;
+            });
+            
+            const blob = new Blob([prompts], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '配图提示词.md';
+            a.click();
+        }
+    </script>
+</body>
+</html>
